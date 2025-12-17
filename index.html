@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libro de Nuestra Historia ❤️</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:wght@400;500;600&family=Quicksand:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f0a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 182, 193, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .main-header {
+            text-align: center;
+            margin-bottom: 30px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #ffb6c1;
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        /* Libro 3D */
+        .book-scene {
+            perspective: 2000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 680px;
+            position: relative;
+            z-index: 5;
+            margin-top: 20px;
+        }
+
+        .book-3d {
+            position: relative;
+            width: 900px;
+            height: 620px;
+            transform-style: preserve-3d;
+            transform: rotateY(-15deg) rotateX(5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .book-3d:hover {
+            transform: rotateY(-10deg) rotateX(3deg);
+        }
+
+        .book-spine {
+            position: absolute;
+            left: -60px;
+            top: 0;
+            width: 60px;
+            height: 620px;
+            background: linear-gradient(135deg, #8b0000 0%, #5c0000 100%);
+            transform-origin: right;
+            transform: rotateY(-90deg);
+            box-shadow: inset -10px 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd700;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            writing-mode: vertical-rl;
+            padding: 40px 10px;
+            letter-spacing: 3px;
+        }
+
+        .book-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: #fffef7;
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 5px 5px 20px rgba(0,0,0,0.2);
+            backface-visibility: visible;
+            overflow: hidden;
+        }
+
+        .page.left-page {
+            left: 0;
+            transform-origin: right;
+        }
+
+        .page.right-page {
+            left: 50%;
+            transform-origin: left;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.1), -5px 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .page.flipping {
+            z-index: 100;
+        }
+
+        .page-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 45px 35px;
+            overflow-y: auto;
+            backface-visibility: hidden;
+            /* Ocultar scrollbar pero mantener funcionalidad */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        /* Ocultar scrollbar en Chrome, Safari y Opera */
+        .page-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .page-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 3px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #d63384;
+            padding-bottom: 12px;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #8b0000;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 25px;
+            right: 35px;
+            font-size: 1.1rem;
+            color: #d63384;
+            font-weight: bold;
+        }
+
+        .photo-container {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .page-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .page-photo:hover {
+            transform: scale(1.03);
+        }
+
+        .photo-caption {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .message-content {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #333;
+            text-align: justify;
+            padding-right: 5px;
+        }
+
+        .message-content p {
+            margin-bottom: 15px;
+            text-indent: 20px;
+        }
+
+        /* CONTROLES MEJORADOS Y VISIBLES */
+        .control-btn {
+            background: linear-gradient(135deg, #d63384, #c2255c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(214, 51, 132, 0.5);
+            min-width: 160px;
+            justify-content: center;
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 12px 35px rgba(214, 51, 132, 0.7);
+        }
+
+        .control-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            opacity: 0.5;
+            transform: translateY(-50%);
+        }
+
+        #prevBtn {
+            left: 30px;
+            padding-left: 25px;
+        }
+
+        #nextBtn {
+            right: 30px;
+            padding-right: 25px;
+        }
+
+        .page-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d63384;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 35px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid rgba(214, 51, 132, 0.2);
+        }
+
+        /* Capítulos */
+        .chapters-menu {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-height: 80vh;
+            overflow-y: auto;
+            max-width: 220px;
+            /* Ocultar scrollbar */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .chapters-menu::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chapters-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: #8b0000;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 2px solid #d63384;
+            padding-bottom: 10px;
+        }
+
+        .chapter-item {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .chapter-item:hover {
+            border-color: #d63384;
+            transform: translateX(-5px);
+        }
+
+        .chapter-item.active {
+            background: linear-gradient(135deg, rgba(214, 51, 132, 0.1), rgba(255, 107, 157, 0.1));
+            border-color: #d63384;
+            color: #d63384;
+            font-weight: 500;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-container {
+            background: #fffef7;
+            border-radius: 20px;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            /* Ocultar scrollbar */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .modal-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            border-bottom: 2px solid #d63384;
+            background: linear-gradient(135deg, #fff, #ffe4e6);
+        }
+
+        .modal-header h2 {
+            font-family: 'Playfair Display', serif;
+            color: #8b0000;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #d63384;
+        }
+
+        .modal-content {
+            padding: 40px;
+        }
+
+        .letter-body p {
+            margin-bottom: 20px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        .signature-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #d63384;
+            text-align: right;
+            margin-top: 30px;
+        }
+
+        .floating-letter-btn {
+            position: fixed;
+            left: 30px;
+            top: 120px;
+            z-index: 50;
+            background: linear-gradient(135deg, #d63384, #c2255c);
+            color: white;
+            border: none;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(214, 51, 132, 0.5);
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floating-letter-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 15px 40px rgba(214, 51, 132, 0.7);
+        }
+
+        /* Indicadores de navegación adicionales */
+        .navigation-hint {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 900;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 2rem;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .hint-left {
+            left: 10px;
+        }
+
+        .hint-right {
+            right: 10px;
+        }
+
+        /* Hacer las páginas desplazables con el mouse/táctil */
+        .page-content {
+            cursor: grab;
+        }
+
+        .page-content:active {
+            cursor: grabbing;
+        }
+
+        /* Estilos para pantallas más pequeñas */
+        @media (max-width: 1200px) {
+            .book-3d {
+                width: 800px;
+                height: 580px;
+            }
+            .page-content {
+                padding: 35px 30px;
+            }
+            #prevBtn {
+                left: 20px;
+            }
+            #nextBtn {
+                right: 20px;
+            }
+            .control-btn {
+                min-width: 140px;
+                padding: 13px 25px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .book-3d {
+                width: 700px;
+                height: 520px;
+            }
+            .chapters-menu { 
+                display: none; 
+            }
+            .control-btn {
+                min-width: 130px;
+                padding: 12px 22px;
+                font-size: 0.95rem;
+            }
+            .main-title {
+                font-size: 2.2rem;
+            }
+            .floating-letter-btn {
+                left: 20px;
+                top: 100px;
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            .page-indicator {
+                font-size: 1.3rem;
+                padding: 12px 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .book-3d {
+                width: 90vw;
+                height: 500px;
+                transform: rotateY(0deg) rotateX(0deg);
+            }
+            
+            .book-spine {
+                display: none;
+            }
+            
+            .page-content {
+                padding: 25px 20px;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .photo-container {
+                height: 150px;
+            }
+            
+            /* En móviles, botones en la parte inferior */
+            .control-btn {
+                position: fixed;
+                bottom: 100px;
+                top: auto;
+                transform: none;
+                min-width: 120px;
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            #prevBtn {
+                left: 20px;
+                bottom: 100px;
+            }
+            
+            #nextBtn {
+                right: 20px;
+                bottom: 100px;
+            }
+            
+            .page-indicator {
+                bottom: 150px;
+                font-size: 1.2rem;
+                padding: 10px 25px;
+            }
+            
+            .floating-letter-btn {
+                top: 20px;
+                left: 20px;
+                width: 55px;
+                height: 55px;
+                font-size: 1.3rem;
+            }
+            
+            .book-scene {
+                min-height: 520px;
+                margin-top: 40px;
+            }
+            
+            .navigation-hint {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .book-3d {
+                height: 450px;
+            }
+            
+            .page-title {
+                font-size: 1.5rem;
+            }
+            
+            .message-content {
+                font-size: 0.85rem;
+            }
+            
+            .page-indicator {
+                bottom: 140px;
+                font-size: 1.1rem;
+                padding: 8px 20px;
+            }
+            
+            .control-btn {
+                bottom: 90px;
+                min-width: 110px;
+                padding: 8px 15px;
+                font-size: 0.85rem;
+            }
+            
+            #prevBtn, #nextBtn {
+                bottom: 90px;
+            }
+            
+            .floating-letter-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            body {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .control-btn {
+                min-width: 100px;
+                padding: 7px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .page-indicator {
+                bottom: 130px;
+                font-size: 1rem;
+                padding: 7px 15px;
+            }
+            
+            #prevBtn, #nextBtn {
+                bottom: 85px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background" id="background"></div>
+
+    <header class="main-header">
+        <h1 class="main-title">❤ Nuestra Historia de Amor ❤</h1>
+        <p class="subtitle">Un libro escrito con el corazón</p>
+    </header>
+
+    <div class="book-scene">
+        <div class="book-3d">
+            <div class="book-spine">NUESTRA HISTORIA</div>
+            <div class="book-container" id="bookContainer"></div>
+        </div>
+    </div>
+
+    <!-- Botones mejorados y más visibles -->
+    <button id="prevBtn" class="control-btn">
+        <i class="fas fa-chevron-left"></i> Anterior
+    </button>
+    
+    <button id="nextBtn" class="control-btn">
+        Siguiente <i class="fas fa-chevron-right"></i>
+    </button>
+    
+    <!-- Indicador de página mejorado -->
+    <div class="page-indicator">
+        <i class="fas fa-book-open" style="color: #d63384;"></i>
+        <span id="currentPage">1</span> / <span id="totalPages">10</span>
+    </div>
+
+    <!-- Indicadores de navegación (opcionales) -->
+    <div class="navigation-hint hint-left">
+        <i class="fas fa-chevron-left"></i>
+    </div>
+    <div class="navigation-hint hint-right">
+        <i class="fas fa-chevron-right"></i>
+    </div>
+
+
+
+    <button class="floating-letter-btn" id="openLetterBtn">
+        <i class="fas fa-envelope-open-text"></i>
+    </button>
+
+    <div class="modal-overlay" id="letterModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2><i class="fas fa-heart"></i> Mi Carta Para Ti</h2>
+                <button class="close-modal" id="closeModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-content">
+                <div class="letter-body">
+                    <p><strong>Mi amor,</strong></p>
+                    <p>Al escribir este libro, cada palabra ha sido pensada con cariño, cada página diseñada con la esperanza de que comprendas la profundidad de mis sentimientos. Este no es solo un libro, es un reflejo de todo lo que siento por ti.</p>
+                    <p>Recuerdo el primer día que te vi, cómo el tiempo pareció detenerse y supe que mi vida estaba a punto de cambiar para siempre. Desde entonces, cada momento contigo ha sido una página nueva en esta hermosa historia que estamos escribiendo juntos.</p>
+                    <p>Este libro es solo el comienzo. Prometo estar a tu lado para escribir cada página que viene, para llenar capítulos enteros con risas, aventuras, sueños cumplidos y ese amor que solo crece con el tiempo.</p>
+                    <p>Gracias por ser el personaje principal de mi historia, por ser mi compañero de vida, mi mejor amigo y el amor de mi existencia.</p>
+                    <div class="signature-name">Con todo mi amor, para siempre ❤</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="pageSound" src="https://assets.mixkit.co/sfx/preview/mixkit-book-page-turn-1511.mp3"></audio>
+
+    <script>
+        const bookData = [
+            { 
+                id: 1, 
+                title: "Por Qué Te Elegí", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250822-WA0021.jpg", 
+                caption: "", 
+                content: [
+                    "Te elegí porque desde el primer momento sentí una conexión única, como si nuestras almas ya se conocieran de otra vida. No fue solo una atracción física, fue algo más profundo: un reconocimiento mutuo, una sensación de haber encontrado un hogar en la mirada de otra persona. Recuerdo exactamente cómo latía mi corazón cuando te vi por primera vez, cómo el tiempo pareció detenerse y el mundo alrededor desapareció.",
+                    "Ese día, algo dentro de mí cambió para siempre. No fue algo que pudiera explicar con lógica o razón, era un sentimiento visceral, una certeza absoluta de que habías llegado para quedarte en mi vida. Tus gestos, tu forma de hablar, tu sonrisa tímida al principio, todo en ti resonaba con mi ser más profundo. Me miraste y supe que estaba viendo a alguien especial, alguien con quien quería compartir no solo momentos, sino toda una vida.",
+                    "Elegirte fue natural, como respirar. No tuve que pensarlo dos veces, porque mi corazón ya había tomado la decisión. En cada conversación, en cada mirada, sentía que estaba encontrando a la persona con quien quería compartir mis sueños, mis miedos, mis alegrías y mis tristezas. Era como si todas las piezas de mi rompecabezas interior finalmente encajaran perfectamente.",
+                    "Hoy, mirando atrás, sé que fue la mejor decisión que he tomado. Porque elegirte no fue solo elegir a una pareja, fue elegir felicidad, crecimiento, amor verdadero y un compañero de vida. Fue elegir despertar cada mañana con un propósito, sonreír sin razón aparente, y sentir que cada día es una bendición porque estás en él. Fue elegir construir algo hermoso juntos, paso a paso, con paciencia y dedicación.",
+                    "Cada día que pasa confirmo esa elección inicial. Veo cómo crecemos juntos, cómo nos apoyamos mutuamente, cómo nos convertimos en mejores versiones de nosotros mismos gracias al amor que compartimos. Elegirte fue el primer paso hacia la vida más maravillosa que podría haber imaginado, y estoy eternamente agradecido por ese momento de claridad en el que supe que eras tú."
+                ] 
+            },
+            { 
+                id: 2, 
+                title: "Por Qué Estoy Contigo", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250822-WA0014.jpg", 
+                caption: "", 
+                content: [
+                    "Estoy contigo porque cada día es un regalo que abrimos juntos. Cada mañana me despierto agradecido por tenerte a mi lado, por esa sensación de paz que solo tu presencia me brinda. No hay mayor felicidad que despertar y ver tu rostro dormido, sabiendo que tengo el privilegio de compartir mi vida contigo. Esos primeros momentos del día, cuando el mundo todavía está tranquilo y solo existimos nosotros dos, son tesoros que atesoro profundamente.",
+                    "Has visto mis luces y sombras, mis fortalezas y debilidades, y aún así me amas. Me aceptas tal como soy, con mis virtudes y defectos, y eso es un regalo invaluable. En un mundo que a menudo nos presiona para ser perfectos, tú me has mostrado que el verdadero amor consiste en abrazar la imperfección. Has visto mis días malos, mis momentos de duda, mis inseguridades, y en lugar de alejarte, te has acercado más, ofreciéndome tu apoyo incondicional.",
+                    "Esta elección es un privilegio que renuevo cada día. No me canso de elegirte, porque contigo he encontrado un hogar en tu corazón, un refugio donde puedo ser completamente yo mismo. Contigo no necesito usar máscaras ni fingir ser alguien que no soy. Puedo ser vulnerable, puedo reír a carcajadas, puedo llorar si lo necesito, puedo compartir mis pensamientos más profundos sin miedo al juicio. Ese espacio seguro que hemos creado juntos es algo que valoro más que cualquier posesión material.",
+                    "Estoy contigo porque juntos somos mejores. Porque nuestras risas son más fuertes, nuestros sueños más grandes y nuestro amor más profundo cuando estamos unidos. Hemos creado un equipo invencible, donde cada uno complementa al otro, donde nuestras diferencias se convierten en fortalezas y nuestras similitudes en puntos de conexión. Juntos hemos enfrentado desafíos que parecían insuperables, y siempre hemos salido más fuertes, más unidos, más enamorados.",
+                    "Cada día a tu lado es una lección de amor, paciencia y crecimiento. Aprendo de ti constantemente, me inspiras a ser mejor persona, a ver el mundo con más esperanza, a creer en la bondad humana. Tu presencia en mi vida ha sido transformadora, y estoy contigo porque no puedo imaginar un futuro sin ti. Porque nuestro amor no es estático, es dinámico, crece, evoluciona y se fortalece con cada experiencia compartida. Estoy contigo por elección, por convicción, por amor puro y verdadero."
+                ] 
+            },
+            { 
+                id: 3, 
+                title: "Por Qué Me Gustas", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250822-WA0015.jpg", 
+                caption: "", 
+                content: [
+                    "Me gusta cómo brillan tus ojos cuando te emocionas, cómo se iluminan cuando hablas de lo que amas. Esa chispa de vida que hay en ti es contagiosa y llena mi mundo de color. Observo cómo tus pupilas se dilatan cuando estás entusiasmado con algo, cómo se arrugan las comisuras de tus ojos cuando ríes sinceramente, cómo tu mirada se vuelve suave y cálida cuando me miras. Esos ojos que parecen contener todo el universo son mi estrella guía en los días oscuros.",
+                    
+                    "Me gusta tu autenticidad, cómo nunca pretendes ser alguien que no eres. Tu honestidad es refrescante en un mundo lleno de máscaras, y admiro tu valentía para ser siempre tú mismo. No temes mostrar tus opiniones, tus gustos, tus valores, incluso cuando van en contra de la corriente. Esa integridad que mantienes en todas las áreas de tu vida es algo que admiro profundamente. Eres coherente, genuino, transparente, y eso crea una base de confianza sólida en nuestra relación.",
+                    "Me gusta cómo amas, con entrega y sinceridad. Cómo cuidas de quienes amas, cómo te preocupas por los demás, cómo tu corazón es tan grande que parece no tener límites. He visto cómo te preocupas por tu familia, cómo apoyas a tus amigos, cómo muestras compasión incluso por desconocidos. Tu capacidad de amor es infinita, y me siento inmensamente afortunado de ser uno de los destinatarios de ese amor. La forma en que expresas cariño, con gestos concretos y palabras sinceras, hace que me sienta valorado y amado cada día.",
+                    "Me gustan incluso tus imperfecciones, porque son parte de lo que te hace única. Tus pequeñas manías, tus rutinas extrañas, tus miedos irracionales, todo ello forma parte del mosaico maravilloso que eres. No cambiaría nada de ti, porque cada detalle, por mínimo que parezca, contribuye a la persona extraordinaria que has llegado a ser. Me gustas completo, auténtico, real, con tus luces y tus sombras, porque juntas crean el ser humano más fascinante que he tenido el privilegio de conocer y amar."
+                ] 
+            },
+            { 
+                id: 4, 
+                title: "Por Qué Te Quiero", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250822-WA0016.jpg", 
+                caption: "", 
+                content: [
+                    "Te quiero por lo que soy contigo: una versión mejor de mí mismo. Porque a tu lado descubro fortalezas que no sabía que tenía, y supero miedos que pensaba invencibles. Contigo he aprendido a ser más paciente, más comprensivo, más empático. Has sido el espejo que me muestra mis áreas de crecimiento, pero también el apoyo que me anima a mejorar. Me has enseñado que el verdadero amor no consiste en encontrar a alguien perfecto, sino en ver la perfección en alguien imperfecto, y trabajar juntos para crecer como personas y como pareja.",
+                    "Mi amor es una decisión diaria, consciente y deliberada. No es solo un sentimiento que llegó, es una elección que hago cada mañana al despertar y cada noche al dormir. Decido amarte incluso en los días difíciles, cuando las circunstancias nos ponen a prueba. Decido priorizarte, escucharte, apoyarte, respetarte. Este querer activo, intencional, es lo que da solidez a nuestro amor. No es algo pasivo que simplemente ocurrió, es algo que construimos activamente con cada acción, cada palabra, cada gesto de cariño.",
+                    "Este querer es un compromiso con tu felicidad, con tu crecimiento, con tus sueños. Quiero verte brillar, quiero apoyarte en todo lo que emprendas, quiero ser tu mayor fan. Tu éxito es mi éxito, tu alegría es mi alegría. Me emociono con tus logros como si fueran míos, porque en el fondo, lo son. Somos un equipo, y cuando uno avanza, ambos avanzamos. Quiero invertir tiempo, energía y amor en ayudarte a alcanzar tus metas, porque sé que tú harías lo mismo por mí. Este apoyo mutuo es el cimiento sobre el cual construimos nuestro futuro juntos.",
+                    "Te quiero con esa mezcla de pasión y tranquilidad que solo tú me provocas. Con la certeza de que, pase lo que pase, nuestro amor es un puerto seguro en medio de cualquier tormenta. Hay momentos de pasión intensa, de deseo ardiente, de conexión profunda que parece fundir nuestras almas. Y hay momentos de tranquilidad absoluta, de silencios cómplices, de simplemente existir juntos en armonía. Ambos extremos son hermosos, ambos son necesarios, ambos forman parte del amor completo, maduro y profundo que compartimos.",
+                    "Te quiero no solo por lo que eres, sino por lo que juntos podemos ser. Por la familia que podemos formar, por los sueños que podemos alcanzar, por la vida que podemos construir. Mi amor por ti mira hacia el futuro con esperanza, pero también aprecia profundamente el presente. Cada día a tu lado es un regalo, cada momento compartido es un tesoro. Te quiero hoy, te querré mañana, te querré siempre, porque este amor ha echado raíces tan profundas en mi ser que ya forma parte esencial de quién soy."
+                ] 
+            },
+            { 
+                id: 5, 
+                title: "Lo Que Admiro de Ti", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250822-WA0017.jpg", 
+                caption: "", 
+                content: [
+                    
+                    "Admiro tu bondad, esa capacidad innata de ver lo mejor en los demás. Tu corazón generoso que siempre está dispuesto a ayudar, a escuchar, a comprender.",
+                    "Admiro tu capacidad de amar incondicionalmente, sin reservas ni miedos. Cómo das todo de ti en cada relación importante, cómo te entregas completamente a lo que amas. ",
+                    "Admiro tu inteligencia, tu curiosidad por aprender, tu sabiduría que va más allá de los libros. La manera en que ves el mundo, con ojos que buscan entender en lugar de juzgar. ",
+                    "Admiro tu integridad, cómo tus acciones coinciden con tus palabras, cómo vives según tus valores incluso cuando es difícil. No haces concesiones éticas, mantienes tus principios con firmeza pero sin rigidez. He visto cómo tomas decisiones difíciles basadas en lo que es correcto, no en lo que es conveniente. Esa coherencia entre lo que piensas, dices y haces crea una base de confianza inquebrantable. Admiro cómo enfrentas las consecuencias de tus elecciones con dignidad, cómo asumes responsabilidad cuando es necesario, cómo aprendes de tus errores sin culparte excesivamente. Eres una persona íntegra en el sentido más profundo de la palabra."
+                ] 
+            },
+            { 
+                id: 6, 
+                title: "Nuestros Sueños", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250822-WA0018.jpg", 
+                caption: "", 
+                content: [
+                    "Sueño con cada amanecer contigo, con despertar y verte a mi lado. Con esos momentos de tranquilidad matutina donde el mundo todavía duerme y nosotros compartimos un café en silencio. Imagino años y años de desayunos compartidos, de planes hechos sobre la mesa de la cocina, de sonrisas intercambiadas sobre la taza humeante.",
+                    "Sueño con viajar juntos, conocer nuevos lugares, crear recuerdos en cada rincón del mundo. Desde ciudades hasta playas tranquilas, quiero explorar contigo de la mano. Imagino nuestras maletas siempre listas para la próxima aventura, los mapas desplegados sobre la cama planeando rutas, las fotos que tomaremos en cada destino. Sueño con perdernos en calles desconocidas, probar comidas exóticas, aprender de culturas diferentes, y en cada viaje, descubrir nuevas facetas el uno del otro. Cada lugar visitado será un capítulo más en nuestra historia de amor.",
+                    "Mi mayor sueño es seguir amándote, cada día más, cada día mejor. Construir una vida llena de significado, de risas compartidas, de proyectos en común, de crecimiento mutuo. Sueño con un amor que no se estanca, que evoluciona, que se adapta a las diferentes etapas de la vida. Quiero que nuestro amor sea como un árbol fuerte: con raíces profundas que nos anclen, un tronco sólido que nos sostenga, y ramas que se extiendan hacia el cielo, siempre creciendo, siempre alcanzando nuevas alturas juntos.",
+                    "Sueño con vernos crecer juntos, aprender de la vida, enfrentar retos y celebrar triunfos. Con crear un hogar que sea nuestro refugio, lleno de amor, respeto y sueños cumplidos. Imagino las paredes de nuestra casa testigos de nuestras conversaciones profundas, nuestras risas contagiosas, nuestros momentos de silencio cómplice. Sueño con los proyectos que emprenderemos juntos, las metas que alcanzaremos, las dificultades que superaremos unidos. Quiero construir contigo un espacio donde ambos podamos ser completamente nosotros mismos, donde el amor sea el cimiento y la confianza la estructura.",
+                    "Sueño con el futuro que estamos creando, un futuro que ya comenzó pero que tiene infinitas posibilidades por delante. No sueño con una vida perfecta, porque sé que los desafíos llegarán. Sueño con una vida compartida, donde los obstáculos se conviertan en oportunidades para fortalecernos, donde las diferencias se celebren como riqueza, donde el paso del tiempo no desgaste nuestro amor sino que lo profundice. Sueño con envejecer a tu lado, con ver cómo nuestras historias individuales se entrelazan cada vez más hasta volverse inseparables. Sueño, sobre todo, con seguir soñando contigo, porque contigo hasta los sueños más ambiciosos parecen alcanzables."
+                ] 
+            },
+            { 
+                id: 7, 
+                title: "Lo Que Has Cambiado", 
+                subtitle: "", 
+                photo: "fotos/IMG-20250915-WA0013.jpg", 
+                caption: "", 
+                content: [
+                    "Cambiaste mi forma de ver el mundo. Donde antes veía obstáculos, ahora veo oportunidades. Donde veía problemas, ahora veo retos que podemos superar juntos. Tu optimismo realista ha sido contagioso, enseñándome que cada situación, por difícil que parezca, contiene semillas de crecimiento. Antes me enfocaba en lo que faltaba, en lo que podía salir mal; ahora aprendí de ti a apreciar lo que tengo, a ver las posibilidades donde antes solo veía limitaciones. Mi perspectiva se ha ampliado, mi mente se ha abierto, y el mundo se ha vuelto un lugar más esperanzador gracias a tu influencia.",
+                    "Me hiciste más paciente, más comprensivo, más empático. Gracias a ti aprendí a escuchar no solo con los oídos, sino con el corazón. A entender que cada persona tiene su historia, sus luchas, sus motivos. Antes tendía a juzgar rápidamente, a formar opiniones basadas en apariencias. Tú me enseñaste la importancia de la compasión, de ponerme en el lugar del otro, de dar segundas oportunidades. Me mostraste que detrás de cada comportamiento hay una necesidad, detrás de cada palabra hay una emoción, detrás de cada persona hay una historia completa que merece ser comprendida.",
+                    "Eres mi crecimiento personal. Contigo he aprendido a ser vulnerable, a pedir ayuda cuando la necesito, a expresar mis sentimientos sin miedo. Has creado un espacio seguro donde puedo ser auténtico, donde no necesito fingir fortaleza constante. Me animaste a explorar partes de mí mismo que había ignorado o reprimido, a enfrentar mis miedos, a trabajar en mis áreas de crecimiento. Gracias a ti, me conozco mejor, me acepto más, me amo más. Has sido el catalizador de una transformación profunda que sigue en curso, y cada día descubro nuevas facetas de mí mismo que puedo desarrollar y compartir contigo.",
+                    "Cambiaste mi definición de amor. Antes pensaba que era un sentimiento, ahora sé que es una acción diaria. Es elegir, es cuidar, es respetar, es construir. Y contigo, construir es mi actividad favorita. Aprendí que el amor no es solo mariposas en el estómago y momentos de pasión; es también elegir la paciencia cuando estoy cansado, es escuchar atentamente cuando tengo mil cosas en la mente, es apoyar tus sueños incluso cuando requieren sacrificios de mi parte. El amor, me enseñaste, se demuestra en las pequeñas decisiones cotidianas, en la manera en que nos tratamos día a día, en el compromiso de trabajar en la relación incluso cuando no es fácil.",
+                    "Cambiaste mi futuro, dándole dirección, propósito y significado. Antes de conocerte, mis planes eran vagos, mis metas estaban poco definidas. Tú llegaste y de repente todo cobró sentido. Ahora sueño en plural, proyecto en plural, vivo en plural. Mi futuro ya no es solo mío, es nuestro, y esa simple palabra -nuestro- lo ha transformado por completo. Cambiaste mi presente, haciéndolo más rico, más feliz, más pleno. Y cambiaste mi pasado, porque ahora, mirando atrás, veo que todo lo que viví antes de conocerte me estaba preparando para ti, para este amor, para esta vida que ahora compartimos y que cada día se vuelve más hermosa gracias a tu presencia."
+                ] 
+            },
+            { 
+                id: 8, 
+                title: "Promesas", 
+                subtitle: "", 
+                photo: "fotos/WhatsApp Image 2025-12-16 at 9.43.06 AM.jpeg", 
+                caption: "", 
+                content: [
+                    "Te prometo amarte siempre, en los días soleados y en los nublados. Cuando sea fácil y cuando sea difícil. Cuando estemos cerca y cuando la distancia nos separe. Mi amor no depende de las circunstancias, no fluctúa según mi estado de ánimo, no se debilita con el tiempo. Es una decisión firme que he tomado y que reafirmo cada día. Prometo recordar siempre por qué te elegí, por qué te sigo eligiendo, por qué seguiré eligiéndote cada mañana por el resto de mis días. Este amor no es temporal, no es condicional, no es parcial. Es completo, es eterno, es inquebrantable.",
+                    "Prometo escucharte siempre, con atención genuina y corazón abierto. Dar valor a tus palabras, a tus ideas, a tus sentimientos. Porque lo que importa para ti, importa para mí. Prometo no solo oírte, sino escucharte realmente, tratando de entender no solo lo que dices, sino lo que sientes, lo que necesitas, lo que sueñas. Prometo crear espacios seguros donde puedas expresarte sin temor, donde tus pensamientos sean acogidos con respeto, donde tus emociones encuentren comprensión y validación. Tu voz merece ser escuchada, y yo seré siempre ese oído atento que nunca se cansará de escucharte.",
+                    "Esta promesa es para siempre: seré tu compañero, tu amigo, tu amor. Estaré a tu lado para celebrar tus éxitos y apoyarte en tus caídas. Para reír con tus alegrías y llorar con tus penas. Prometo ser constante en mi apoyo, confiable en mi lealtad, presente en tu vida de manera significativa. No solo en los momentos fáciles y felices, sino especialmente en los momentos difíciles, cuando más me necesites. Seré ese hombro en el que puedas apoyarte, esa mano que te sostenga, ese abrazo que te reconforte. Mi compromiso contigo trasciende los estados de ánimo, las circunstancias cambiantes, los desafíos inevitables de la vida.",
+                    "Prometo respetarte siempre, honrar tu individualidad mientras construimos algo juntos. Dejar que crezcas como persona mientras crecemos como pareja. Porque nuestro amor no es una jaula, es un jardín donde ambos florecemos. Respetaré tus decisiones, tus espacios, tu tiempo, tus amistades, tus pasiones. No intentaré cambiarte, moldearte según mis preferencias, limitarte en tu expansión. Al contrario, te animaré a ser más tú mismo, a explorar tus potenciales, a perseguir tus sueños. Nuestro amor será un espacio de libertad mutua, donde cada uno puede crecer individualmente mientras la relación crece también.",
+                    "Prometo trabajar en nuestro amor cada día, como el jardinero cuida su jardín más preciado. Regaré nuestra relación con atención, la abonaré con paciencia, la podaré cuando sea necesario para que crezca saludable. Prometo no dar por sentado lo que tenemos, no caer en la rutina del desamor, no descuidar la conexión que tanto nos costó construir. Aprenderé de nuestros errores, celebraré nuestros aciertos, y siempre buscaré formas de fortalecer nuestro vínculo. Esta promesa no es solo de palabras, es de acciones concretas, de esfuerzo constante, de dedicación diaria. Porque tú vales cada gramo de energía que invierto en amarte, y nuestro amor vale cada esfuerzo que hacemos para cuidarlo."
+                ] 
+            },
+            { 
+                id: 9, 
+                title: "Pequeños Detalles", 
+                subtitle: "", 
+                photo: "fotos/WhatsApp Image 2025-12-16 at 9.43.07 AM (1).jpeg", 
+                caption: "", 
+                content: [
+                    "Amo los detalles que solo conocemos nosotros: nuestras miradas cómplices, nuestros chistes privados, nuestras canciones, nuestros lugares especiales. Esa intimidad que hemos construido con cuidado, ladrillo a ladrillo, momento a momento. Esos códigos secretos que hemos desarrollado, esas palabras que solo nosotros entendemos, esos gestos que tienen significado solo para nosotros. Esa historia compartida que nadie más conoce en su totalidad, esos recuerdos que son exclusivamente nuestros. Esa complicidad que se forma cuando dos personas comparten no solo momentos, sino significados, emociones, experiencias únicas que los unen de manera indeleble.",
+                   
+                    
+                    "Amo cómo convertimos lo ordinario en extraordinario. Cómo una noche viendo películas se convierte en un momento mágico solo porque estamos juntos. Cómo tu presencia transforma cualquier lugar en el mejor lugar del mundo. No necesitamos escenarios espectaculares para crear recuerdos valiosos; nos bastamos nosotros mismos para llenar de magia los momentos más simples. Una caminata se convierte en una aventura, una cena casera en un banquete, una tarde de lluvia en una oportunidad para acurrucarnos y compartir intimidad. Eres el ingrediente secreto que transforma lo cotidiano en extraordinario, lo común en especial, lo simple en significativo.",
+                    "Amo cómo estos pequeños detalles crean el tejido de nuestra historia de amor. Cada gesto, cada palabra, cada mirada es un hilo en el tapiz que estamos tejiendo juntos. Con el tiempo, estos hilos se entrelazan formando una obra de arte única, irrepetible, que cuenta la historia de nuestro amor en colores y texturas que solo nosotros podemos apreciar en toda su riqueza. Estos detalles son las semillas de los que crecerán los grandes momentos, los cimientos sobre los que construiremos nuestro futuro, las pruebas tangibles de que nuestro amor se vive en el presente, en el aquí y ahora, en cada pequeño acto de cuidado y atención mutua."
+                ] 
+            },
+            { 
+                id: 10, 
+                title: "Mensaje Final", 
+                subtitle: "", 
+                photo: "fotos/WhatsApp Image 2025-12-16 at 9.43.08 AM.jpeg", 
+                caption: "", 
+                content: [
+                    "Si resumo todo lo que siento en una palabra: Gracias. Gracias por existir, por cruzarte en mi camino, por permitirme amarte y ser amado por ti. Gracias por cada sonrisa compartida, por cada lágrima enjugada, por cada sueño contado, por cada miedo confesado. Gracias por tu paciencia cuando la necesité, por tu comprensión cuando fallé, por tu perdón cuando erré. Gracias por construir conmigo, por creer en nosotros, por invertir en nuestro amor con la misma intensidad y dedicación que yo. Esta gratitud no es algo pasajero; es un sentimiento profundo que habita en cada célula de mi ser, que colorea cada pensamiento que tengo sobre ti, sobre nosotros, sobre nuestro futuro juntos.",
+                    "Gracias por elegirme cada día, por confiar en mí, por creer en nosotros. Por ver en mí cosas que a veces yo mismo no veo, por ser mi espejo más honesto y amoroso. Tu fe en mí me ha dado alas para volar más alto, tu confianza me ha dado valor para enfrentar desafíos que antes me habrían paralizado. Gracias por no rendirte cuando las cosas se pusieron difíciles, por buscar soluciones en lugar de culpables, por priorizar nuestro amor por encima de nuestro orgullo. Gracias por enseñarme que el amor verdadero no es ausencia de conflictos, sino la capacidad de resolverlos con respeto y compromiso mutuo.",
+                    "Este libro es solo el comienzo de nuestra historia. Hay muchas páginas por escribir, muchos capítulos por vivir. Y no puedo esperar para descubrir cada uno de ellos contigo. Este libro que hoy completamos es como el primer volumen de una saga que continuará por el resto de nuestras vidas. Cada año que pase agregará nuevos capítulos, cada experiencia compartida añadirá nuevas páginas, cada sueño cumplido será un nuevo volumen en la biblioteca de nuestro amor. Y quiero ser tu coautor en cada uno de esos libros, tu compañero en cada una de esas aventuras, tu amor en cada una de esas páginas que están por venir.",
+                    "Te amo no solo por lo que eres, sino por lo que soy cuando estoy contigo. Te amo por nuestro pasado, por nuestro presente, y por todos los futuros que vendrán. Te amo con todo lo que soy, con todo lo que seré. Te amo por siempre y para siempre. Este amor que siento por ti trasciende el tiempo y el espacio; es un amor que ha echado raíces tan profundas en mi alma que ya forma parte de mi esencia. No es un amor que simplemente siento; es un amor que soy. Y mientras tenga aliento en mis pulmones y latidos en mi corazón, ese amor seguirá creciendo, expandiéndose, fortaleciéndose. Porque tú eres mi destino, mi elección, mi gran amor, y no hay fuerza en este mundo que pueda cambiar eso.",
+                    "Este es mi compromiso final, mi promesa más profunda: dondequiera que vaya, llevaré tu amor conmigo. En cada decisión que tome, consideraré nuestro bienestar. En cada camino que recorra, buscaré tu mano para sostenerla. En cada sueño que sueñe, incluiré tu felicidad. Eres mi hogar, mi paz, mi alegría, mi razón. Y mientras el universo siga girando, mientras las estrellas sigan brillando, mientras el tiempo siga su curso inexorable, mi amor por ti seguirá siendo la constante más verdadera, la fuerza más poderosa, la realidad más hermosa de mi existencia. Te amo, hoy y siempre, con todo lo que tengo y todo lo que soy."
+                ] 
+            }
+        ];
+
+        let currentPageIndex = 0;
+        let isAnimating = false;
+
+        function createParticles() {
+            const bg = document.getElementById('background');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                bg.appendChild(p);
+            }
+        }
+
+        function createPage(data, side) {
+            const page = document.createElement('div');
+            page.className = `page ${side}-page`;
+            page.innerHTML = `
+                <div class="page-content">
+                    <div class="page-header">
+                        <h2 class="page-title">${data.title}</h2>
+                        <p class="page-subtitle">${data.subtitle}</p>
+                    </div>
+                    <div class="photo-container">
+                        <img src="${data.photo}" alt="${data.caption}" class="page-photo" onerror="this.src='https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                    <p class="photo-caption">${data.caption}</p>
+                    <div class="message-content">
+                        ${data.content.map(p => `<p>${p}</p>`).join('')}
+                    </div>
+                    <div class="page-number">${data.id}</div>
+                </div>
+            `;
+            
+            // Agregar funcionalidad de desplazamiento táctil/ratón
+            const pageContent = page.querySelector('.page-content');
+            let startY = 0;
+            let scrollTop = 0;
+            let isDragging = false;
+
+            pageContent.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startY = e.pageY - pageContent.offsetTop;
+                scrollTop = pageContent.scrollTop;
+                pageContent.style.cursor = 'grabbing';
+            });
+
+            pageContent.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                startY = e.touches[0].pageY - pageContent.offsetTop;
+                scrollTop = pageContent.scrollTop;
+                pageContent.style.cursor = 'grabbing';
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const y = e.pageY - pageContent.offsetTop;
+                const walk = (y - startY) * 2;
+                pageContent.scrollTop = scrollTop - walk;
+            });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const y = e.touches[0].pageY - pageContent.offsetTop;
+                const walk = (y - startY) * 2;
+                pageContent.scrollTop = scrollTop - walk;
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                pageContent.style.cursor = 'grab';
+            });
+
+            document.addEventListener('touchend', () => {
+                isDragging = false;
+                pageContent.style.cursor = 'grab';
+            });
+
+            // Permitir desplazamiento con rueda del mouse
+            pageContent.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                pageContent.scrollTop += e.deltaY * 0.5;
+            });
+
+            return page;
+        }
+
+        function initBook() {
+            const container = document.getElementById('bookContainer');
+            container.innerHTML = '';
+            if (bookData[0]) container.appendChild(createPage(bookData[0], 'left'));
+            if (bookData[1]) container.appendChild(createPage(bookData[1], 'right'));
+            updateControls();
+            createChaptersMenu();
+        }
+
+        function nextPage() {
+            if (isAnimating || currentPageIndex >= bookData.length - 2) return;
+            isAnimating = true;
+            playSound();
+
+            const rightPage = document.querySelector('.right-page');
+            if (rightPage) {
+                rightPage.classList.add('flipping');
+                rightPage.style.transform = 'rotateY(-180deg)';
+            }
+
+            setTimeout(() => {
+                currentPageIndex += 2;
+                const container = document.getElementById('bookContainer');
+                container.innerHTML = '';
+                if (bookData[currentPageIndex]) container.appendChild(createPage(bookData[currentPageIndex], 'left'));
+                if (bookData[currentPageIndex + 1]) container.appendChild(createPage(bookData[currentPageIndex + 1], 'right'));
+                updateControls();
+                isAnimating = false;
+            }, 1000);
+        }
+
+        function prevPage() {
+            if (isAnimating || currentPageIndex <= 0) return;
+            isAnimating = true;
+            playSound();
+
+            const leftPage = document.querySelector('.left-page');
+            if (leftPage) {
+                leftPage.classList.add('flipping');
+                leftPage.style.transform = 'rotateY(180deg)';
+            }
+
+            setTimeout(() => {
+                currentPageIndex -= 2;
+                const container = document.getElementById('bookContainer');
+                container.innerHTML = '';
+                if (bookData[currentPageIndex]) container.appendChild(createPage(bookData[currentPageIndex], 'left'));
+                if (bookData[currentPageIndex + 1]) container.appendChild(createPage(bookData[currentPageIndex + 1], 'right'));
+                updateControls();
+                isAnimating = false;
+            }, 1000);
+        }
+
+        function goToPage(index) {
+            if (isAnimating) return;
+            currentPageIndex = Math.max(0, Math.min(index, bookData.length - 2));
+            const container = document.getElementById('bookContainer');
+            container.innerHTML = '';
+            if (bookData[currentPageIndex]) container.appendChild(createPage(bookData[currentPageIndex], 'left'));
+            if (bookData[currentPageIndex + 1]) container.appendChild(createPage(bookData[currentPageIndex + 1], 'right'));
+            updateControls();
+        }
+
+        function updateControls() {
+            document.getElementById('currentPage').textContent = currentPageIndex + 1;
+            document.getElementById('totalPages').textContent = bookData.length;
+            document.getElementById('prevBtn').disabled = currentPageIndex <= 0;
+            document.getElementById('nextBtn').disabled = currentPageIndex >= bookData.length - 2;
+            
+            document.querySelectorAll('.chapter-item').forEach((item, i) => {
+                item.classList.toggle('active', i * 2 === currentPageIndex || i * 2 === currentPageIndex + 1);
+            });
+        }
+
+        function createChaptersMenu() {
+            const menu = document.getElementById('chaptersMenu');
+            menu.innerHTML = '';
+            bookData.forEach((page, i) => {
+                if (i % 2 === 0) {
+                    const item = document.createElement('div');
+                    item.className = 'chapter-item';
+                    item.textContent = page.title;
+                    item.onclick = () => goToPage(i);
+                    menu.appendChild(item);
+                }
+            });
+        }
+
+        function playSound() {
+            const sound = document.getElementById('pageSound');
+            sound.currentTime = 0;
+            sound.play().catch(() => {});
+        }
+
+        document.getElementById('prevBtn').onclick = prevPage;
+        document.getElementById('nextBtn').onclick = nextPage;
+        document.getElementById('openLetterBtn').onclick = () => document.getElementById('letterModal').style.display = 'flex';
+        document.getElementById('closeModal').onclick = () => document.getElementById('letterModal').style.display = 'none';
+        document.getElementById('letterModal').onclick = (e) => {
+            if (e.target.id === 'letterModal') e.target.style.display = 'none';
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+            if (e.key === 'Escape') document.getElementById('letterModal').style.display = 'none';
+        });
+
+        // Navegación con clic en los lados del libro
+        document.addEventListener('click', (e) => {
+            if (isAnimating) return;
+            
+            const bookRect = document.querySelector('.book-3d').getBoundingClientRect();
+            const clickX = e.clientX;
+            
+            // Si se hace clic en el tercio izquierdo de la pantalla
+            if (clickX < window.innerWidth / 3) {
+                prevPage();
+            }
+            // Si se hace clic en el tercio derecho de la pantalla
+            else if (clickX > (window.innerWidth / 3) * 2) {
+                nextPage();
+            }
+        });
+
+        createParticles();
+        initBook();
+    </script>
+</body>
+</html>
